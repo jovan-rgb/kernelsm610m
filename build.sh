@@ -55,6 +55,12 @@ if [ -f gaming_tweaks.conf ]; then
     cat gaming_tweaks.conf >> out/.config
 fi
 
+# Apply SUSFS + KernelSU configs if available
+if [ -f android16_susfs_config.txt ]; then
+    echo "[*] Applying SUSFS & KernelSU security configs..."
+    grep "^CONFIG_KSU" android16_susfs_config.txt >> out/.config
+fi
+
 make O=out ARCH=arm64 olddefconfig
 make -j$(nproc) \
     O=out \

@@ -32,6 +32,12 @@ export ANDROID_MAJOR_VERSION=16
 export ANDROID_PATCH_LEVEL=2026-01
 export ANDROID_PRODUCT_OUT=out
 
+# Gaming Optimizations
+export GAMING_MODE=1
+export PERFORMANCE_MODE=maximum
+export TOUCH_BOOST_ENABLED=1
+export GPU_BOOST_ENABLED=1
+
 if [[ $1 = "-c" || $1 = "--clean" ]]; then
 	rm -rf out
 	echo "Cleaned output folder"
@@ -42,6 +48,13 @@ make O=out ARCH=arm64 ${DEVICE}_defconfig
 # Apply device-specific non-GKI configs
 echo 'CONFIG_GENERIC_KERNEL_IMAGE=n' >> out/.config
 echo 'CONFIG_KERNEL_MODULES=y' >> out/.config
+
+# Apply gaming performance optimizations
+if [ -f gaming_tweaks.conf ]; then
+    echo "[*] Applying gaming performance tweaks..."
+    cat gaming_tweaks.conf >> out/.config
+fi
+
 make O=out ARCH=arm64 olddefconfig
 make -j$(nproc) \
     O=out \
@@ -52,7 +65,9 @@ make -j$(nproc) \
     CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
     ANDROID_MAJOR_VERSION=16 \
     ANDROID_PATCH_LEVEL=2026-01 \
-    KBUILD_CFLAGS_KERNEL=-fno-addrsig
+    KBUILD_CFLAGS_KERNEL="-fno-addrsig -O3 -march=armv8-a+crc" \
+    LDFLAGS_vmlinux="-O3" \
+    HOSTCFLAGS="-O3"
 
 kernel="out/arch/arm64/boot/Image.gz"
 dtbo="out/arch/arm64/boot/dtbo.img"

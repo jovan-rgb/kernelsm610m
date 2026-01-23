@@ -1,9 +1,20 @@
-BRANCH=android-4.14
+BRANCH=android-6.1-qpr1
+
+# Android 16 QPR1 Support
+ANDROID_MAJOR_VERSION=16
+ANDROID_PATCH_LEVEL=2026-01
 
 CC=clang
 LD=ld.lld
-CLANG_PREBUILT_BIN=prebuilts-master/clang/host/linux-x86/clang-r383902/bin
+CLANG_PREBUILT_BIN=prebuilts-master/clang/host/linux-x86/clang-r530567/bin
 BUILDTOOLS_PREBUILT_BIN=build/build-tools/path/linux-x86
 
 EXTRA_CMDS=''
 STOP_SHIP_TRACEPRINTK=1
+
+# Android 16 Security & Performance Flags
+KBUILD_CFLAGS_KERNEL="${KBUILD_CFLAGS_KERNEL} -fno-addrsig"
+
+# Disable GKI - Use Device-Specific Kernel (Non-GKI)
+CONFIG_GENERIC_KERNEL_IMAGE=n
+CONFIG_KERNEL_MODULES=y

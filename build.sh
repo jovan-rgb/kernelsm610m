@@ -8,6 +8,9 @@ SECONDS=0 # builtin bash timer
 # Allowed codenames
 ALLOWED_CODENAMES=("sweet" "courbet" "tucana" "toco" "phoenix" "davinci")
 
+# Android version support - default Android 16 QPR1
+ANDROID_VERSION=${ANDROID_VERSION:-"16"}
+
 # Prompt user for device codename
 read -p "Enter device codename: " DEVICE
 
@@ -17,27 +20,39 @@ if [[ ! " ${ALLOWED_CODENAMES[@]} " =~ " ${DEVICE} " ]]; then
     exit 1
 fi
 
-ZIPNAME="${DEVICE}-$(date '+%Y%m%d-%H%M').zip"
+ZIPNAME="${DEVICE}-android${ANDROID_VERSION}-qpr1-non-gki-$(date '+%Y%m%d-%H%M').zip"
 
 export ARCH=arm64
 export KBUILD_BUILD_USER=aryan
 export KBUILD_BUILD_HOST=celeste
 export PATH="/home/celeste/aryan/linux-x86/clang-r510928/bin/:$PATH"
 
+# Android 16 QPR1 Environment
+export ANDROID_MAJOR_VERSION=16
+export ANDROID_PATCH_LEVEL=2026-01
+export ANDROID_PRODUCT_OUT=out
+
 if [[ $1 = "-c" || $1 = "--clean" ]]; then
 	rm -rf out
 	echo "Cleaned output folder"
 fi
 
-echo -e "\nStarting compilation for $DEVICE...\n"
+echo -e "\nStarting non-GKI compilation for $DEVICE (Android 16 QPR1)...\n"
 make O=out ARCH=arm64 ${DEVICE}_defconfig
+# Apply device-specific non-GKI configs
+echo 'CONFIG_GENERIC_KERNEL_IMAGE=n' >> out/.config
+echo 'CONFIG_KERNEL_MODULES=y' >> out/.config
+make O=out ARCH=arm64 olddefconfig
 make -j$(nproc) \
     O=out \
     ARCH=arm64 \
     LLVM=1 \
     LLVM_IAS=1 \
     CROSS_COMPILE=aarch64-linux-gnu- \
-    CROSS_COMPILE_ARM32=arm-linux-gnueabi-
+    CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
+    ANDROID_MAJOR_VERSION=16 \
+    ANDROID_PATCH_LEVEL=2026-01 \
+    KBUILD_CFLAGS_KERNEL=-fno-addrsig
 
 kernel="out/arch/arm64/boot/Image.gz"
 dtbo="out/arch/arm64/boot/dtbo.img"

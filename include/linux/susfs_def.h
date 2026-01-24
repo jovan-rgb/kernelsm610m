@@ -32,18 +32,18 @@
 #define CMD_SUSFS_ENABLE_AVC_LOG_SPOOFING 0x60010
 #define CMD_SUSFS_ADD_SUS_MAP 0x60020
 
-#define SUSFS_MAX_LEN_PATHNAME 256
-#define SUSFS_FAKE_CMDLINE_OR_BOOTCONFIG_SIZE 8192
-#define SUSFS_ENABLED_FEATURES_SIZE 8192
+#define SUSFS_MAX_LEN_PATHNAME 256 // 256 should address many paths already unless you are doing some strange experimental stuff, then set your own desired length
+#define SUSFS_FAKE_CMDLINE_OR_BOOTCONFIG_SIZE 8192 // 8192 is enough I guess
+#define SUSFS_ENABLED_FEATURES_SIZE 8192 // 8192 is enough I guess
 #define SUSFS_MAX_VERSION_BUFSIZE 16
 #define SUSFS_MAX_VARIANT_BUFSIZE 16
 
-#define TRY_UMOUNT_DEFAULT 0
-#define TRY_UMOUNT_DETACH 1
+#define TRY_UMOUNT_DEFAULT 0 /* used by susfs_try_umount() */
+#define TRY_UMOUNT_DETACH 1 /* used by susfs_try_umount() */
 
-#define DEFAULT_KSU_MNT_ID 300000
-#define DEFAULT_SUS_MNT_ID_FOR_KSU_PROC_UNSHARE 1000000
-#define DEFAULT_KSU_MNT_GROUP_ID 3000
+#define DEFAULT_KSU_MNT_ID 300000 /* used by mount->mnt_id */
+#define DEFAULT_SUS_MNT_ID_FOR_KSU_PROC_UNSHARE 1000000 /* used by vfsmount->susfs_mnt_id_backup */
+#define DEFAULT_KSU_MNT_GROUP_ID 3000 /* used by mount->mnt_group_id */
 
 /*
  * mount->mnt.susfs_mnt_id_backup => storing original mount's mnt_id
@@ -52,6 +52,7 @@
  * nd->flags => storing flag 'ND_FLAGS_'
  * task_struct->thread_info.flags => storing flag 'TIF_'
  */
+ // thread_info->flags is unsigned long :D
 #define TIF_PROC_UMOUNTED 33
 
 #define AS_FLAGS_SUS_PATH 33
@@ -61,7 +62,6 @@
 #define AS_FLAGS_ANDROID_DATA_ROOT_DIR 37
 #define AS_FLAGS_SDCARD_ROOT_DIR 38
 #define AS_FLAGS_SUS_MAP 39
-
 #define BIT_SUS_PATH BIT(33)
 #define BIT_SUS_MOUNT BIT(34)
 #define BIT_SUS_KSTAT BIT(35)
@@ -73,8 +73,8 @@
 #define ND_STATE_LOOKUP_LAST 32
 #define ND_STATE_OPEN_LAST 64
 #define ND_STATE_LAST_SDCARD_SUS_PATH 128
-#define ND_FLAGS_LOOKUP_LAST 0x2000000
-
+#define ND_FLAGS_LOOKUP_LAST		0x2000000
+ 
 #define MAGIC_MOUNT_WORKDIR "/debug_ramdisk/workdir"
 
 static inline bool susfs_is_current_proc_umounted(void) {
@@ -84,5 +84,4 @@ static inline bool susfs_is_current_proc_umounted(void) {
 static inline void susfs_set_current_proc_umounted(void) {
 	set_ti_thread_flag(&current->thread_info, TIF_PROC_UMOUNTED);
 }
-
 #endif // #ifndef KSU_SUSFS_DEF_H

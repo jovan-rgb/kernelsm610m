@@ -1,0 +1,7 @@
+
+Starting non-GKI compilation for sweet (Android 16 QPR1)...
+
+make[1]: Entering directory '/root/kernel/kernelsm610m/out'
+  HOSTCC  scripts/basic/fixdep
+  GEN     ./Makefile
+  HOSTCC  scripts/kconfig/conf.o
